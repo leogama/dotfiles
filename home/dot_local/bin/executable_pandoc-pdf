@@ -1,0 +1,62 @@
+#!/bin/sh -eu
+
+USAGE="Usage:  ${CMD=${0##*/}} [-v] [--font-size=X] [--margins=Y] <input> [<output>]"
+HELP_MSG="$USAGE
+
+Pandoc wrapper to convert document to PDF with simple options and sane defaults.
+
+  -s X, --font-size=X               font size [default: ${opt_font_size=11pt}]
+  -m Y, --margins=Y                 document margins [default: ${opt_margins=1in}]
+  --paper-size=FMT                  A4 or letter? [default: ${opt_paper=a4}]
+  --pdf-engine=ENGINE               PDF compiler [default: lualatex > xelatex > latex]
+
+  -v, --verbose                     verbose mode ${opt_verbose=}
+  -h, --help                        show this message"
+
+# Prefer LuaLaTeX or XeLaTeX for UTF-8 support.
+for engine in latex xelatex lualatex; do
+    if command -v $engine >/dev/null 2>&1; then
+        opt_engine=$engine;
+    fi
+done
+
+# Parse command-line options.
+exit2 () { printf >&2 '%s:  %s: "%s"\n%s\n' "$CMD" "$1" "$2" "$USAGE"; exit 2; }
+check () { { [ "$1" != "$EOL" ] && [ "$1" != '--' ]; } || exit2 "missing argument" "$2"; }
+
+set -- "$@" "${EOL=$(printf '\1\3\3\7')}"
+while [ "$1" != "$EOL" ]; do
+    opt="$1"; shift
+    case "$opt" in
+
+        -s | --font-size    ) check "$1" "$opt"; opt_font_size="$1"; shift;;
+        -m | --margins      ) check "$1" "$opt"; opt_margins="$1"; shift;;
+             --paper-size   ) check "$1" "$opt"; opt_paper="$1"; shift;;
+             --pdf-engine   ) check "$1" "$opt"; opt_engine="$1"; shift;;
+
+        -h | --help ) printf "%s\n" "$HELP_MSG"; exit 0;;
+        -v | --verbose ) opt_verbose="true";;
+
+        --) while [ "$1" != "$EOL" ]; do set -- "$@" "$1"; shift; done;;
+        --[!=]*=*) set -- "${opt%%=*}" "${opt#*=}" "$@";;
+        -[A-Za-z0-9] | -*[!A-Za-z0-9]*) exit2 "invalid option" "$opt";;
+        -?*) other="${opt#-?}"; set -- "${opt%$other}" "-${other}" "$@";;
+        *) set -- "$@" "$opt";;
+    esac
+done; shift
+
+if [ $# -gt 2 ]; then
+    exit2 "too many arguments" "$*"
+elif [ $# = 1 ]; then
+    set "$1" "${1%.*}.pdf"
+fi
+
+# Convert file using given options.
+[ -n "$opt_verbose" ] && set -x
+
+echo pandoc --pdf-engine="$opt_engine" \
+    -V "fontsize=$opt_font_size" \
+    -V "geometry:margin=$opt_margins" \
+    -V "papersize=$opt_paper" \
+    "$1" -o "$2" 2>&1 |
+        awk 'tolower($0) !~ /warning/'
