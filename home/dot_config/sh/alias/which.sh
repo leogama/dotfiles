@@ -1,3 +1,6 @@
+# Bash/Zsh only: 'which' with alias, function and symlink resolution.
+[ -n "${BASH_VERSION-}${ZSH_VERSION-}" ] || return 0
+
 which () {
     _which "$1" | less -EX --RAW-CONTROL-CHARS
 }

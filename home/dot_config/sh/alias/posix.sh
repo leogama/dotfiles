@@ -83,6 +83,7 @@ for cmd in tree tree.py; do
         alias tree=$cmd
     fi
 done
+unset cmd
 alias two='tree -L 2'
 
 # quick look
@@ -107,7 +108,7 @@ if [ ! "$OSNAME" = "macOS" ]; then
 fi
 
 # move to trash
-if is_command gvfs-trash; then
+if is_command gio; then
     alias trash='gio trash'
 fi
 
@@ -152,7 +153,7 @@ alias lsblk='lsblk --fs --exclude 1,7'
 # man: smartish layout
 MANMAXWIDTH=100
 man () {
-    if [ $COLUMNS -le $MANMAXWIDTH ]; then
+    if [ "${COLUMNS:-80}" -le $MANMAXWIDTH ]; then
         command man "$@"
     else
         MANWIDTH=$MANMAXWIDTH command man "$@"
@@ -338,7 +339,7 @@ alias diceware='diceware --wordlist pt-br --delimiter " " --no-caps'
 
 # document conversion
 if [ "$OSNAME" = "macOS" ]; then
-    alias doc2pdf='/Applications/LibreOffice.app/Contents/macOSOS/soffice --convert-to pdf'
+    alias doc2pdf='/Applications/LibreOffice.app/Contents/MacOS/soffice --convert-to pdf'
 else
     alias doc2pdf='libreoffice --convert-to pdf'
 fi
@@ -372,7 +373,7 @@ lang () {
 
 # show table with fixed width fiels
 table () {
-    local DELIM=$'\t'
+    local DELIM="$(printf '\t')"
     [ -n "$1" ] && DELIM="$1"
     column -ts "$DELIM" | less
 }
