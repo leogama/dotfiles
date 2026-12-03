@@ -18,7 +18,7 @@ Legend: **ok** working and reviewed · **partial** half-done or not reviewed ·
 | nvim | missing | Neovim 0.12 config (`vim.pack`, native snippets/completion, LSP, minuet-ai) exists only on the laptop. |
 | R | partial | `R/profile` has open FIXMEs (workspace save/restore doesn't work); TODOs in `utils.R`. |
 | jupyter | partial | Not reviewed. |
-| pandoc | partial | `pandoc-pdf`: Markdown → PDF if any TeX engine is installed; independent of `tex`. Not reviewed. |
+| standalone | partial | Independent scripts in `~/.local/bin`: `pandoc-pdf` (Markdown → PDF if any TeX engine is installed; independent of `tex`). Not reviewed. |
 | tex | partial | Only an alias file. |
 | apt | partial | Only an alias file. |
 | firefox | partial | `userChrome.css` + Tree Style Tab. Profile dir name is hard-coded. |
@@ -49,28 +49,31 @@ Legend: **ok** working and reviewed · **partial** half-done or not reviewed ·
 - **`sh/alias/which.sh` / `whaat.sh`**: `which` is Bash/Zsh-only (skipped in
   Dash by a guard); `whaat` is a WIP POSIX replacement with bugs
   (`type_cmd=command -V`) and a stale copy of `_which`.
-- **Untracked files in the source dir are deployed.** `tooler` and
-  `tooler.cfg` (abandoned scratch) are untracked but chezmoi still manages
-  them as ungrouped files.
-- `shellcheck` is not installed on the laptop; the core hasn't been
-  checked with `shellcheck -s sh` yet.
+- **Untracked files under `home/` are deployed** by chezmoi like tracked
+  ones (and are ungrouped unless a pattern matches). Keep scratch files out
+  of `home/`.
+- **Local drift on the laptop**: `~/.config/git/config`, `zim.desktop` and
+  Firefox `userChrome.css` differ from the source state; `chezmoi apply`
+  would overwrite them.
 
 ## Backlog
 
 - [ ] Fix the bootstrap remote (fetch HTTPS, push SSH).
-- [ ] Run `shellcheck -s sh` on the core (allowing SC3043, `local`).
+- [ ] Reconcile the laptop's drifted files (`git/config`, `zim.desktop`,
+      `userChrome.css`) with the source state (`chezmoi diff`, then
+      `chezmoi merge` or `chezmoi add`).
 - [ ] Finish `whaat` (POSIX) and decide whether it replaces `which`; drop
       the duplicate `_which` from `whaat.sh`.
 - [ ] `posix.sh` leftovers: `asm`/`cc` bashisms (or move them to
       `bash/`/`zsh/`); `ql` uses GNOME's `sushi` (laptop is KDE);
       `alias vi="$EDITOR -p"` assumes Vim; `cc` shadows the compiler;
       `.profile` overwrites a pre-set `EDITOR`.
-- [ ] stash@{0}: `launch`/`desktop_path` rewrite + `DENAME` export. Has
-      bugs (`'KDE']`, `2&>1`, top-level `local`, log named after `-l`,
-      non-POSIX `find -or`); fix and apply, or drop.
-- [ ] Remove or ignore `tooler`/`tooler.cfg` (superseded by `bin`).
-- [ ] `resources/claude-code-extract-chat.py`: actually a shell snippet with
-      a project path; generalize or delete.
+- [ ] WIP in stash@{0}: `launch`/`desktop_path` rewrite + `DENAME` export.
+      Known bugs: `'KDE']`, `2&>1`, top-level `local`, log named after
+      `-l`, non-POSIX `find -or`.
+- [ ] Clean up `resources/claude-code-extract-chat.py` (untracked): it's a
+      shell snippet, not Python, and names a project path; generalize
+      before committing.
 - [ ] `profile/R.sh` runs `mkdir -p` (side effect in a profile snippet).
 - [ ] `tex` alias for `latexrun` relies on zinit (zsh group) installing it.
 - [ ] Test `bootstrap.sh` in a clean Debian container with a minimal group
@@ -114,6 +117,14 @@ Legend: **ok** working and reviewed · **partial** half-done or not reviewed ·
   re-init; a fresh machine starts with no groups (core only).
 - 2026-12-02: Standalone GitHub-released binaries will be managed with
   [`bin`](https://github.com/marcosnils/bin); the custom `tooler` is dropped.
+- 2026-12-02: Independent scripts installed to `~/.local/bin` go in the
+  `standalone` group, unless they belong to an application's group (e.g.
+  `git-*` in `git`).
+- 2026-12-02: chezmoi config sets `umask = 0o022` (the KDE session umask is
+  `002`, which made every target show a mode diff).
+- 2026-12-02: `shellcheck -s sh -e SC3043` run on the core; remaining
+  warnings are intentional (alias expansion at definition, unquoted `stty`
+  state) or in the WIP items above.
 
 ## Stow migration (later)
 
@@ -128,8 +139,8 @@ Do this after the current groups are reviewed and `nvim` is added.
 - **New groups**: `tmux`, `htop`, `lf` (`lfrc`; zinit installs `lf` but its
   config wasn't migrated), `ipython` (profile + startup; maybe with
   `jupyter`), `konsole`.
-- **Standalone scripts** (`~/.local/bin`, decide one by one: group or
-  ungrouped): `shrinkpdf`, `lateq`, `formatudf`, `notebook`, `tree.py`,
+- **Standalone scripts** (`~/.local/bin`, decide one by one: an app group
+  or `standalone`): `shrinkpdf`, `lateq`, `formatudf`, `notebook`, `tree.py`,
   `yt`, `tunnel-dynip`, `vi-clear`, `apt-build`, `R-install`,
   `render` + `render.R`, `ipython3`; alias file `cb.sh` (clipboard).
 - **Private layer** (never in this repo): SSH config and public keys,

@@ -66,6 +66,9 @@ rely only on the core). A group may provide:
 | aliases and shell functions | `~/.config/{sh,bash,zsh}/alias/<group>.*` |
 | plugin manager bootstrap | a `run_once_after_*` script inside the group's tree |
 
+Independent scripts in `~/.local/bin` that don't belong to an application go
+in the `standalone` group.
+
 After the first install, plugins are managed by each application's own plugin
 manager (zinit, vim-plug, `vim.pack`...), not by chezmoi.
 

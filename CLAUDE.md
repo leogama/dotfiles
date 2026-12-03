@@ -57,6 +57,8 @@ update it when you finish or discover something.
     (`sh/` for POSIX-compatible ones)
   - plugin manager bootstrap: `run_once_after_*` script inside the group's
     own directory, so it is skipped when the group is.
+  - independent scripts in `~/.local/bin`: the `standalone` group, unless
+    they belong to an application's group (e.g. `git-*` in `git`).
 - **chezmoi bootstraps plugins, apps own them.** After the first install,
   plugins are managed by zinit, vim-plug, `vim.pack`, etc. Don't make
   chezmoi track plugin directories.
