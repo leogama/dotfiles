@@ -1,4 +1,4 @@
-# $ZOTDIR/alias.zsh: specific aliases for zsh
+# $ZDOTDIR/alias/zsh.zsh: general Zsh aliases and functions
 
 alias sudo='sudo '
 
@@ -13,6 +13,3 @@ function printd() {
     # @: split in quoted words; 1: first positional argument
     print -aC2 "${(Pkv@)1}"
 }
-
-# Tools.
-alias todone='todo_task_done'

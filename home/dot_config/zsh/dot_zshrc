@@ -1,4 +1,4 @@
-# .zshrc: executed by ZSH interactive shells
+# .zshrc: executed by Zsh interactive shells
 # vi: set ft=zsh :
 
 # Load utils library and POSIX shell stuff.
@@ -7,19 +7,27 @@ source "$XDG_CONFIG_HOME/sh/rc"
 
 ### Initiate plugin manager ###
 
-source "$XDG_DATA_HOME/zinit/zinit.git/zinit.zsh"
-
-# compinit may have been called by system's rc.
-autoload -Uz _zinit
-(( ${+_comps} )) && _comps[zinit]=_zinit
+if [[ -r "$XDG_DATA_HOME/zinit/zinit.git/zinit.zsh" ]]; then
+    source "$XDG_DATA_HOME/zinit/zinit.git/zinit.zsh"
+    # compinit may have been called by system's rc.
+    autoload -Uz _zinit
+    (( ${+_comps} )) && _comps[zinit]=_zinit
+fi
 
 
 ### Options ###
 
+# Vi keymap (Zsh would infer it from $EDITOR, but don't depend on that).
+bindkey -v
+
 # History behavior.
+HISTFILE="$XDG_STATE_HOME/zsh/history"
+[[ -d "${HISTFILE:h}" ]] || mkdir -p "${HISTFILE:h}"
+if [[ ! -e "$HISTFILE" && -f "$ZDOTDIR/history" ]]; then
+    mv "$ZDOTDIR/history" "$HISTFILE"  # old location
+fi
 SAVEHIST=10000
 HISTSIZE=$SAVEHIST
-HISTFILE="$ZDOTDIR/history"
 setopt hist_ignore_all_dups hist_ignore_space hist_no_store hist_reduce_blanks \
     share_history
 histchars[2]='|'  # use '|' for rapid substitutions, ex.:  % |foo|bar:G
@@ -36,59 +44,67 @@ setopt sh_word_split
 setopt interactive_comments
 
 
-### Commands ###
+### Aliases and functions ###
 
-# latexrun fork from aclementes (https://github.com/ahueck/latexrun/tree/fixes)
-zinit ice as=command ver=fixes if="is_command latex"; zinit load ahueck/latexrun
-zinit ice as=command from=gh-r if="! is_command lf"; zinit load gokcehan/lf
-#zinit ice as=command; zinit load raylee/tldr  # Haskell version is better
-
-# Load aliases and autoload functions.
-try_source "$ZDOTDIR/alias.zsh"
-if [[ -d "$ZDOTDIR/alias.d" ]]; then
-    for file in "$ZDOTDIR/alias.d"/*.zsh; do
-        try_source "$file"
-    done
-fi
+for file in "$ZDOTDIR/alias"/*.zsh(N); do
+    source "$file"
+done
+unset file
 
 if [[ -d "$ZDOTDIR/autoload" ]]; then
     fpath=("$ZDOTDIR/autoload" $fpath)
     autoload -U ${fpath[1]}/*(:t)
 fi
 
+source "$ZDOTDIR/custom/namedir.zsh"
+
 
 ### Plugins ###
 
-zinit load zsh-users/zsh-autosuggestions
-zinit snippet "$ZDOTDIR/custom/namedir.zsh"
+if (( ${+functions[zinit]} )); then
+    # Commands.
+    # latexrun fork from aclementes (https://github.com/ahueck/latexrun/tree/fixes)
+    zinit ice as=command ver=fixes if="is_command latex"; zinit load ahueck/latexrun
+    zinit ice as=command from=gh-r if="! is_command lf"; zinit load gokcehan/lf
 
-# Oh-My-ZSH! theme
-setopt promptsubst
-#zinit snippet OMZ::lib/async_prompt.zsh
-zinit snippet OMZ::lib/git.zsh
-zinit snippet OMZ::plugins/command-not-found
-zinit snippet OMZ::themes/agnoster.zsh-theme
+    zinit load zsh-users/zsh-autosuggestions
+    zinit snippet OMZ::lib/git.zsh
+    zinit snippet OMZ::plugins/command-not-found
 
-## Monkey patches ##
+    # Oh-My-ZSH! theme (needs Powerline glyphs, absent on the Linux console).
+    if [[ "$TERM" != linux ]]; then
+        setopt promptsubst
+        zinit snippet OMZ::themes/agnoster.zsh-theme
 
-# Removes the need for OMZ::lib/async_prompt.zsh
-_defer_async_git_register() {}
+        ## Monkey patches ##
 
-# Don't build parts for usused tools (terraform needs an extra plugin)
-build_prompt() {
-    RETVAL=$?
-    prompt_status
-    prompt_virtualenv
-    prompt_context
-    prompt_dir
-    prompt_git
-    prompt_end
-}
+        # Removes the need for OMZ::lib/async_prompt.zsh
+        _defer_async_git_register() {}
+
+        # Don't build parts for usused tools (terraform needs an extra plugin)
+        build_prompt() {
+            RETVAL=$?
+            prompt_status
+            prompt_virtualenv
+            prompt_context
+            prompt_dir
+            prompt_git
+            prompt_end
+        }
+    fi
+fi
+
+# Plain prompt when Agnoster isn't loaded.
+if (( ! ${+functions[build_prompt]} )); then
+    PROMPT='%F{green}[%*]%f %B%F{blue}%n@%m:%~ %#%f%b '
+fi
+
 
 ### Completion ###
 
-autoload -U compinit; compinit
-zinit cdreplay  # replay compdefs
+[[ -d "$XDG_CACHE_HOME/zsh" ]] || mkdir -p "$XDG_CACHE_HOME/zsh"
+autoload -U compinit; compinit -d "$XDG_CACHE_HOME/zsh/zcompdump"
+(( ${+functions[zinit]} )) && zinit cdreplay  # replay compdefs
 
 # Bash completions
 if [[ -d "$ZDOTDIR/bashcomp" ]]; then
@@ -97,7 +113,7 @@ if [[ -d "$ZDOTDIR/bashcomp" ]]; then
     for bashcomp in "$ZDOTDIR/bashcomp/"*; do
         source "$bashcomp"
     done
-    unset BASH_VERSION
+    unset BASH_VERSION bashcomp
 fi
 
 # Custom
