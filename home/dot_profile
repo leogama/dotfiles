@@ -37,12 +37,13 @@ export OSNAME
 #   NPROCESSORS_ONLN:   FreeBSD, etc.
 #
 # Reference: https://stackoverflow.com/q/6481005/3738764
-export NCPUS="$({
+NCPUS="$({
     nproc ||
         sysctl -n hw.logicalcpu_max ||
         getconf _NPROCESSORS_ONLN ||
         getconf NPROCESSORS_ONLN;
 } 2>/dev/null)"
+export NCPUS
 
 # Set $EDITOR from least to most preferred.
 for cmd in nano vi nvim vim; do

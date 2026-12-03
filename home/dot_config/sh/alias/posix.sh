@@ -135,7 +135,7 @@ else
     alias _df='command df -H --exclude-type=squashfs --exclude-type=tmpfs'
 fi
 df () {
-    _df | { read HEADER; echo "$HEADER"; sort -k6; }
+    _df | { read -r HEADER; echo "$HEADER"; sort -k6; }
 }
 
 # grep: colors
@@ -273,7 +273,7 @@ highl () {
     fi
     if [ "$1" = '--list' ]; then
         ${cmd%% *} $list
-    elif [ $# != 0 -a "-${1#-}" != "$1" -a ! -e "$1" ]; then
+    elif [ $# != 0 ] && [ "-${1#-}" != "$1" ] && [ ! -e "$1" ]; then
         $cmd $lang "$@" | less -FRS
     else
         $cmd "$@" | less -FRS
@@ -312,7 +312,7 @@ pip () {
 # virtual environment
 activate () {
     if [ -n "$1" ]; then
-        cd "$1"
+        cd "$1" || return
     fi
     if [ -d venv ]; then
         local env_dir=./venv
