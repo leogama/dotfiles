@@ -28,18 +28,21 @@ The script:
    wrapper as `~/.local/bin/chezmoi`;
 3. runs `chezmoi init leogama` (without `--apply`).
 
-Then choose the groups for this machine in `~/.config/chezmoi/chezmoi.toml`
-(the core is always installed; a new machine starts with no groups) and apply:
-
-```toml
-[data]
-groups = ['git', 'vim']
-```
+Then enable the groups for this machine (the core is always installed; a new
+machine starts with no groups) and apply:
 
 ```sh
-chezmoi diff    # review
+chezmoi groups --list           # all groups, * marks enabled ones
+chezmoi groups git              # files that belong to a group
+chezmoi groups --enable git vim
+chezmoi diff                    # review
 chezmoi apply
 ```
+
+`chezmoi groups` with no arguments lists the enabled groups, and
+`--disable` removes groups (their files are left in place). The list lives in
+`[data] groups` of `~/.config/chezmoi/chezmoi.toml` and survives
+`chezmoi init`.
 
 > Don't use `chezmoi init --apply`: it bypasses the wrapper and installs
 > every group.
