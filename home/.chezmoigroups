@@ -17,7 +17,7 @@
 }} jupyter {{
 .jupyter/**/*
 
-}} pandoc {{
+}} standalone {{
 .local/bin/pandoc-pdf
 
 }} R {{
