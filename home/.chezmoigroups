@@ -13,27 +13,18 @@
 .config/profile/git.sh
 .config/sh/alias/git.sh
 .local/bin/git-*
-.git-credentials
-.gitconfig
-.gitk
 
 }} jupyter {{
 .jupyter/**/*
 
-}} profile {{
-.profile
+}} pandoc {{
+.local/bin/pandoc-pdf
 
 }} R {{
 .config/R/**/*
 .config/profile/R.sh
 .config/sh/alias/R.sh
 .local/lib/utils.R
-
-}} sh {{
-.config/sh/rc
-.config/sh/alias/posix.sh
-.config/sh/alias/whaat.sh
-.config/sh/alias/which.sh
 
 }} solaar {{
 .config/solaar/**/*
@@ -45,7 +36,6 @@
 }} vim {{
 .config/vim/**/*
 .config/profile/vim.sh
-.config/sh/alias/vim.sh
 
 }} zim {{
 .local/share/applications/zim.desktop
