@@ -85,3 +85,31 @@ Legend: **ok** working and reviewed · **partial** half-done or not reviewed ·
   option for servers.
 - 2026-12-02: Added README.md, CLAUDE.md and STATUS.md; all repository
   documentation in English.
+
+## Stow migration (later)
+
+Triage of the old private Stow repository (last commit 2023-01). Most
+frequently used configs are already migrated; SSH is the main exception.
+Do this after the current groups are reviewed and `nvim` is added.
+
+- **Discard** (obsolete platforms/tools): `macos`, `karabiner`, `slate`,
+  `fluid`, `cygwin`, AutoHotkey layout, Homebrew lists, `ubuntu`,
+  `xorg/.xsessionrc` (X11), `stow` and its bundled `Stow*.pm`, the old
+  shared SSH private key (retired).
+- **New groups**: `tmux`, `htop`, `lf` (`lfrc`; zinit installs `lf` but its
+  config wasn't migrated), `ipython` (profile + startup; maybe with
+  `jupyter`), `konsole`.
+- **Standalone scripts** (`~/.local/bin`, decide one by one: group or
+  ungrouped): `shrinkpdf`, `lateq`, `formatudf`, `notebook`, `tree.py`,
+  `yt`, `tunnel-dynip`, `vi-clear`, `apt-build`, `R-install`,
+  `render` + `render.R`, `ipython3`; alias file `cb.sh` (clipboard).
+- **Private layer** (never in this repo): SSH config and public keys,
+  workplace-related userscripts.
+- **Superseded by local files / machine classes**: the old `server` package
+  (`.profile.local`, `.zshenv.local`, server `htoprc`). Review it when
+  designing machine classes.
+- **Undecided**: `termux` (not used lately, may return), FiraCode fonts
+  (vendored vs. system package), custom xkb symbols, `user-dirs.dirs`,
+  Zotero translators, uBlock lists and remaining userscripts (separate
+  repo?), `grml.zsh` and `.zshenv`, old Nvim-R mappings (reference for
+  `nvim`).
