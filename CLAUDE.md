@@ -22,8 +22,10 @@ update it when you finish or discover something.
   `chezmoi apply --dry-run --verbose`, `chezmoi cat`, linters
   (`shellcheck`, `nvim --headless`), or a throwaway container.
 - `chezmoi` is the wrapper (Python); the real binary is `chezmoi-bin`.
-  Subcommands not listed in the wrapper's `KNOWN_SUBCMDS` go straight to
-  the binary.
+  The wrapper regenerates the groups ignore file before every subcommand
+  except a short passthrough list (`init`, `cd`, `git`, `edit-config`,
+  `help`, `doctor`, `completion`, `--version`/`--help`). It doesn't support
+  `--source`/`--destination`/`--config` (it warns and passes through).
 
 ## Design invariants
 

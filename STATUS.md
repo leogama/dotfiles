@@ -35,8 +35,9 @@ Legend: **ok** working and reviewed · **partial** half-done or not reviewed ·
   2. `chezmoi update` regenerates the ignore file *before* `git pull`, so
      files that arrive in the pull are applied regardless of group until the
      next run.
-  3. `add -g/--group` is parsed but ignored; the added file ends up
-     ungrouped (installed everywhere).
+  3. `add -g/--group` was parsed but ignored. On the `tests` branch the
+     option is gone (chezmoi rejects it); a new file still has to be added
+     to `.chezmoigroups` by hand.
   4. Not tested against the current chezmoi release.
   5. Unknown names in `data.groups` (e.g. the old `profile`, `sh`) were
      silently ignored. Fixed on the wrapper's `tests` branch: they are now
@@ -79,8 +80,10 @@ Legend: **ok** working and reviewed · **partial** half-done or not reviewed ·
 - [ ] `tex` alias for `latexrun` relies on zinit (zsh group) installing it.
 - [ ] Test `bootstrap.sh` in a clean Debian container with a minimal group
       set (validates goal 1).
-- [ ] Wrapper: implement `add -g`; regenerate the ignore file after the pull
-      in `update`; guard against `init --apply`.
+- [ ] Wrapper: merge the `tests` branch (tests, `chezmoi groups`,
+      passthrough-list dispatch) after running the integration tests;
+      then: regenerate the ignore file after the pull in `update`; guard
+      against `init --apply`; maybe `add -g` writing to `.chezmoigroups`.
 - [ ] Design group uninstall (e.g. `chezmoi uninstall <group>`: list the
       group's targets, confirm, delete; app plugin data stays the app's
       responsibility).
