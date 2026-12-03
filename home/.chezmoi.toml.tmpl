@@ -1,6 +1,8 @@
 {{- /* Keep the groups already selected when 'chezmoi init' is run again. */ -}}
 {{- $groups := list -}}
 {{- if hasKey . "groups" }}{{ $groups = .groups }}{{ end -}}
+umask = 0o022
+
 [data]
 # Groups to install besides the core (see .chezmoigroups in the source dir).
 groups = {{ $groups | toToml }}
