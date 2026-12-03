@@ -9,12 +9,21 @@ export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 export ZDOTDIR="$XDG_CONFIG_HOME/zsh"
 
+# Fail (instead of skipping) so chezmoi runs this again once they're installed.
+# zinit needs git for itself and for every plugin.
+for cmd in zsh git; do
+    if ! is_command $cmd; then
+        echo "install-zinit: '$cmd' not found; install it and run 'chezmoi apply' again." >&2
+        exit 1
+    fi
+done
+
 ZINIT_DIR="$XDG_DATA_HOME/zinit/zinit.git"
 if [ ! -d "$ZINIT_DIR" ]; then
     git clone --depth 1 https://github.com/zdharma-continuum/zinit.git "$ZINIT_DIR"
 fi
 
-if is_command zsh && confirm "Install Zsh plugins?"; then
+if confirm "Install Zsh plugins?"; then
     zsh -ic 'zinit self-update'
 fi
 
