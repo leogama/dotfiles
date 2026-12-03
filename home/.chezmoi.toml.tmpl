@@ -1,2 +1,6 @@
+{{- /* Keep the groups already selected when 'chezmoi init' is run again. */ -}}
+{{- $groups := list -}}
+{{- if hasKey . "groups" }}{{ $groups = .groups }}{{ end -}}
 [data]
-groups = ['profile']
+# Groups to install besides the core (see .chezmoigroups in the source dir).
+groups = {{ $groups | toToml }}
