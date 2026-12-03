@@ -28,19 +28,29 @@ update it when you finish or discover something.
 ## Design invariants
 
 - **Groups are independent blocks.** A group is installed or skipped as a
-  whole and must not depend on files from another group, except the core
-  (`profile`, ungrouped files such as `~/.local/lib/utils.sh`).
+  whole and must not depend on files from another group, except the core:
+  the ungrouped, always-installed files `.profile`, `~/.config/sh/` (rc and
+  POSIX aliases) and `~/.local/lib/utils.sh`.
 - **Only `~/.profile` is assumed to have run** (once per session: graphical
   login, SSH, new tmux window). Every config file may rely on the variables
   it exports and nothing else. Consequently, `~/.config/profile/*.sh`
   snippets must be idempotent, fast and free of meaningful side effects.
 - **Dash fallback.** The login shell on text consoles is Dash. Logging in on
   a TTY (e.g. Ctrl+Alt+F3) with Dash must yield a minimal, working
-  environment even when the Bash or Zsh setup is broken. Therefore
-  `.profile`, everything under `home/dot_config/sh/` and
-  `home/dot_local/lib/utils.sh` must be strictly POSIX (no bashisms:
-  no `function`, `[[ ]]`, arrays, `$'...'`, process substitution). Check with `dash -n` and `shellcheck -s sh`. Bash/Zsh-only code
-  goes under `bash/` or `zsh/`.
+  environment even when the Bash or Zsh setup is broken; `.profile` sets
+  `ENV` so interactive Dash reads `sh/rc`. Therefore `.profile`, everything
+  under `home/dot_config/sh/` and `home/dot_local/lib/utils.sh` must load in
+  an interactive Dash without errors:
+  - POSIX plus `local` is the target; basic aliases/functions should be
+    strict POSIX when that keeps them simple and clear;
+  - otherwise a Bash/Zsh dialect is tolerated inside function bodies as long
+    as Dash parses the file (never `function`, `[[ ]]` at top level, `$'...'`,
+    process substitution, or `-` in function names);
+  - whole files that can't meet this go under `bash/` or `zsh/`, or start
+    with a `[ -n "${BASH_VERSION-}${ZSH_VERSION-}" ] || return 0` guard.
+
+  `dash -n` alone is not enough (it accepts `[[` as a command): also source
+  the files in `dash`, `bash` and `zsh`, and run `shellcheck -s sh`.
 - **Per-group file locations:**
   - environment variables: `home/dot_config/profile/<group>.sh`
   - aliases and functions: `home/dot_config/{sh,bash,zsh}/alias/<group>.*`

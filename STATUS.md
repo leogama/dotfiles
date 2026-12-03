@@ -10,15 +10,15 @@ Legend: **ok** working and reviewed · **partial** half-done or not reviewed ·
 
 | Group | State | Notes |
 |---|---|---|
-| profile | ok | XDG vars, `OSNAME`, `NCPUS`, `EDITOR`; sources `profile/*.sh` and `local/profile`. `EDITOR` order (`nano vi nvim vim`) prefers vim; revisit after the Neovim move. |
-| sh | partial | `sh/rc` + POSIX aliases. `apt.sh` is Bash-only (see issues). Not reviewed. |
+| *core* | ok | Ungrouped, always installed. `.profile`: XDG vars, `OSNAME`, `NCPUS`, `EDITOR`, `ENV`; sources `profile/*.sh` and `local/profile`. `sh/rc` + `sh/alias/*.sh`, `utils.sh`: load cleanly in Dash, Bash and Zsh. `EDITOR` order (`nano vi nvim vim`) prefers vim; revisit after the Neovim move. |
 | bash | partial | `.bashrc`. Not reviewed. |
 | zsh | partial | zinit + OMZ snippets + Agnoster. Single `zsh/alias.zsh` instead of `zsh/alias/<group>.zsh`. zinit also installs commands (`latexrun`, `lf`). |
-| git | partial | Config, aliases, `git-bigfiles`, `git-vim-mergetool`. Dead patterns in `.chezmoigroups` (see below). |
+| git | partial | Config, aliases, `git-bigfiles`, `git-vim-mergetool`. |
 | vim | legacy | Vim 9 + vim-plug + UltiSnips. Kept as the lightweight option for servers without a recent Neovim. `VIMINIT` breaks Neovim (see issues). |
 | nvim | missing | Neovim 0.12 config (`vim.pack`, native snippets/completion, LSP, minuet-ai) exists only on the laptop. |
 | R | partial | `R/profile` has open FIXMEs (workspace save/restore doesn't work); TODOs in `utils.R`. |
 | jupyter | partial | Not reviewed. |
+| pandoc | partial | `pandoc-pdf`: Markdown → PDF if any TeX engine is installed; independent of `tex`. Not reviewed. |
 | tex | partial | Only an alias file. |
 | apt | partial | Only an alias file. |
 | firefox | partial | `userChrome.css` + Tree Style Tab. Profile dir name is hard-coded. |
@@ -38,23 +38,41 @@ Legend: **ok** working and reviewed · **partial** half-done or not reviewed ·
   3. `add -g/--group` is parsed but ignored; the added file ends up
      ungrouped (installed everywhere).
   4. Not tested against the current chezmoi release.
+  5. The wrapper silently ignores names in `data.groups` that match no group
+     (e.g. the old `profile`, `sh`), so typos go unnoticed.
 - **Bootstrap switches the remote to SSH**, so `chezmoi update` fails on
   machines without a GitHub key. Prefer HTTPS fetch + SSH push
   (`git remote set-url --push`).
-- **Dash fallback is incomplete.** `sh/alias/apt.sh` uses Bash syntax
-  (`function`, `[[ ]]`) and fails under `dash -n`. Nothing sets `ENV`, so an
-  interactive Dash login never reads `sh/rc` (aliases, utils). All other
-  core files pass `dash -n`.
-- **Dead patterns in `.chezmoigroups`**: `.git-credentials`, `.gitconfig`,
-  `.gitk` (git) and `.config/sh/alias/vim.sh` (vim) match nothing.
+- **Bash/Zsh-only functions in `sh/alias/posix.sh`**: `asm` and `cc` use
+  `${@: -1}`/`${@:1:...}` (runtime error in Dash only when called). `cc`
+  also shadows the system `cc` in interactive shells.
+- **`sh/alias/which.sh` / `whaat.sh`**: `which` is Bash/Zsh-only (skipped in
+  Dash by a guard); `whaat` is a WIP POSIX replacement with bugs
+  (`type_cmd=command -V`) and a stale copy of `_which`.
+- **Untracked files in the source dir are deployed.** `tooler` and
+  `tooler.cfg` (abandoned scratch) are untracked but chezmoi still manages
+  them as ungrouped files.
+- `shellcheck` is not installed on the laptop; the core hasn't been
+  checked with `shellcheck -s sh` yet.
 
 ## Backlog
 
 - [ ] Fix the bootstrap remote (fetch HTTPS, push SSH).
-- [ ] Remove dead patterns from `.chezmoigroups`.
-- [ ] Dash fallback: make `sh/alias/apt.sh` POSIX (or move it to
-      `bash/`/`zsh/`); set `ENV` in `.profile` to `sh/rc` when it exists;
-      run `shellcheck -s sh` on the core.
+- [ ] Run `shellcheck -s sh` on the core (allowing SC3043, `local`).
+- [ ] Finish `whaat` (POSIX) and decide whether it replaces `which`; drop
+      the duplicate `_which` from `whaat.sh`.
+- [ ] `posix.sh` leftovers: `asm`/`cc` bashisms (or move them to
+      `bash/`/`zsh/`); `ql` uses GNOME's `sushi` (laptop is KDE);
+      `alias vi="$EDITOR -p"` assumes Vim; `cc` shadows the compiler;
+      `.profile` overwrites a pre-set `EDITOR`.
+- [ ] stash@{0}: `launch`/`desktop_path` rewrite + `DENAME` export. Has
+      bugs (`'KDE']`, `2&>1`, top-level `local`, log named after `-l`,
+      non-POSIX `find -or`); fix and apply, or drop.
+- [ ] Remove or ignore `tooler`/`tooler.cfg` (superseded by `bin`).
+- [ ] `resources/claude-code-extract-chat.py`: actually a shell snippet with
+      a project path; generalize or delete.
+- [ ] `profile/R.sh` runs `mkdir -p` (side effect in a profile snippet).
+- [ ] `tex` alias for `latexrun` relies on zinit (zsh group) installing it.
 - [ ] Test `bootstrap.sh` in a clean Debian container with a minimal group
       set (validates goal 1).
 - [ ] Wrapper: implement `add -g`; regenerate the ignore file after the pull
@@ -85,6 +103,17 @@ Legend: **ok** working and reviewed · **partial** half-done or not reviewed ·
   option for servers.
 - 2026-12-02: Added README.md, CLAUDE.md and STATUS.md; all repository
   documentation in English.
+- 2026-12-02: The core is `.profile`, `~/.config/sh/` (rc + POSIX aliases)
+  and `utils.sh`, kept ungrouped; the `profile` and `sh` groups are gone.
+  `bash` and `zsh` may rely on `sh/rc`.
+- 2026-12-02: "POSIX" for the core means: an interactive Dash on a TTY must
+  load it without errors. `local` is allowed. Basic aliases/functions are
+  strict POSIX when that keeps them simple; otherwise a Bash/Zsh dialect is
+  acceptable as long as Dash parses the file.
+- 2026-12-02: `.chezmoi.toml.tmpl` keeps the existing `data.groups` on
+  re-init; a fresh machine starts with no groups (core only).
+- 2026-12-02: Standalone GitHub-released binaries will be managed with
+  [`bin`](https://github.com/marcosnils/bin); the custom `tooler` is dropped.
 
 ## Stow migration (later)
 

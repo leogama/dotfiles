@@ -29,11 +29,11 @@ The script:
 3. runs `chezmoi init leogama` (without `--apply`).
 
 Then choose the groups for this machine in `~/.config/chezmoi/chezmoi.toml`
-and apply:
+(the core is always installed; a new machine starts with no groups) and apply:
 
 ```toml
 [data]
-groups = ['profile', 'sh', 'git', 'vim']
+groups = ['git', 'vim']
 ```
 
 ```sh
@@ -54,10 +54,11 @@ chezmoi has no native way to install a subset of the managed files. The
 - before any command affected by ignore rules, the wrapper writes
   `.chezmoiignore.groups` listing every managed file *not* in the selected
   groups, and `.chezmoiignore` includes it;
-- files that belong to no group are always installed.
+- files that belong to no group are always installed: they form the *core*
+  (`.profile`, `~/.config/sh/`, `~/.local/lib/utils.sh`).
 
-Each group is installed as a block and is independent of the others. A group
-may provide:
+Each group is installed as a block and is independent of the others (it may
+rely only on the core). A group may provide:
 
 | What | Where |
 |---|---|
@@ -81,9 +82,10 @@ All configuration assumes `~/.profile` has been sourced once per session
 (graphical login, SSH login, new tmux window). It sets the XDG variables and
 sources `~/.config/profile/*.sh`.
 
-The core (`.profile`, `~/.config/sh/`, `~/.local/lib/utils.sh`) is plain POSIX
-`sh`. The login shell on text consoles is Dash, so a TTY login still gives a
-working minimal environment even if the Bash or Zsh setup is broken.
+The core is POSIX `sh` (plus `local`). The login shell on text consoles is
+Dash, and `.profile` points `ENV` at `~/.config/sh/rc`, so a TTY login still
+gives a working minimal environment, with aliases, even if the Bash or Zsh
+setup is broken.
 
 ## Machine-specific configuration
 
