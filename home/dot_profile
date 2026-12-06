@@ -46,13 +46,12 @@ NCPUS="$({
 export NCPUS
 
 # Set $EDITOR from least to most preferred.
-for cmd in nano vi nvim vim; do
+for cmd in vi vim nvim; do
     if command -v $cmd >/dev/null; then
         EDITOR=$cmd
     fi
-done
+done; unset cmd
 export EDITOR
-unset cmd
 
 # Set other tools.
 export PAGER='less -S'
