@@ -37,13 +37,10 @@ export OSNAME
 #   NPROCESSORS_ONLN:   FreeBSD, etc.
 #
 # Reference: https://stackoverflow.com/q/6481005/3738764
-NCPUS="$({
-    nproc ||
+export NCPUS="$(nproc ||
         sysctl -n hw.logicalcpu_max ||
         getconf _NPROCESSORS_ONLN ||
-        getconf NPROCESSORS_ONLN;
-} 2>/dev/null)"
-export NCPUS
+        getconf NPROCESSORS_ONLN)" 2>/dev/null
 
 # Set default tools.
 export PAGER='less -S'
@@ -59,26 +56,26 @@ if [ "$EDITOR" = "${EDITOR%vim}vim" ]; then
     export SUDO_EDITOR="$EDITOR -d CURRENT -c 'set buftype=nofile | diffget | filetype detect | windo set nofoldenable'"
 fi
 
-# Configure specifc tools.
+# Configure applications.
 if [ -d "$XDG_CONFIG_HOME/profile" ]; then
     for file in "$XDG_CONFIG_HOME/profile"/*.sh; do
         if [ -r "$file" ]; then
             . "$file"
         fi
-    done
-    unset file
+    done; unset file
 fi
 
+# Machine-specific setup.
 if [ -r "$XDG_CONFIG_HOME/local/profile" ]; then
     . "$XDG_CONFIG_HOME/local/profile"
 fi
 
-# Interactive POSIX shells (e.g. Dash on a text console) read $ENV.
+# Interactive POSIX shells like Dash read $ENV.
 if [ -r "$XDG_CONFIG_HOME/sh/rc" ]; then
     export ENV="$XDG_CONFIG_HOME/sh/rc"
 fi
 
 # If running Bash.
-if [ -n "$BASH_VERSION" ] && [ -f "$HOME/.bashrc" ]; then
+if [ -n "$BASH_VERSION" ] && [ -r "$HOME/.bashrc" ]; then
     . "$HOME/.bashrc"
 fi
