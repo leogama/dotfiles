@@ -45,16 +45,19 @@ NCPUS="$({
 } 2>/dev/null)"
 export NCPUS
 
-# Set $EDITOR from least to most preferred.
-for cmd in vi vim nvim; do
+# Set default tools.
+export PAGER='less -S'
+
+for cmd in vi vim nvim; do  #from least to most preferred.
     if command -v $cmd >/dev/null; then
         EDITOR=$cmd
     fi
 done; unset cmd
 export EDITOR
 
-# Set other tools.
-export PAGER='less -S'
+if [ "$EDITOR" = "${EDITOR%vim}vim" ]; then
+    export SUDO_EDITOR="$EDITOR -d CURRENT -c 'set buftype=nofile | diffget | filetype detect | windo set nofoldenable'"
+fi
 
 # Configure specifc tools.
 if [ -d "$XDG_CONFIG_HOME/profile" ]; then
