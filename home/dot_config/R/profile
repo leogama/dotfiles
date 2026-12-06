@@ -75,7 +75,7 @@ if (.RUNTIME$INTERACTIVE) {
         if (!.RUNTIME$RSTUDIO) try(library(colorout))
 
         #FIXME: Collection of personal utility functions.
-        utils_path <- file.path(Sys.getenv('XDG_USER_LIB'), 'utils.R')
+        utils_path <- file.path(Sys.getenv('XDG_LIB_HOME'), 'utils.R')
         utils_env <- attach(NULL, name = 'tools:leogama')
         try(sys.source(utils_path, utils_env))
     })

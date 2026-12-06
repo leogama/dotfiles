@@ -7,15 +7,15 @@ export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
 
-# Set useful custom directories.
-export XDG_USER_BIN="$HOME/.local/bin"
-export XDG_USER_LIB="$HOME/.local/lib"
+# Not standard XDG but conventional.
+export XDG_BIN_HOME="${XDG_BIN_HOME:-$HOME/.local/bin}"
+export XDG_LIB_HOME="${XDG_LIB_HOME:-$HOME/.local/lib}"
 
 # Add user executables to PATH.
-if [ -d "$XDG_USER_BIN" ]; then
+if [ -d "$XDG_BIN_HOME" ]; then
     case ":$PATH:" in
-        *":$XDG_USER_BIN:"*) ;;
-        *) PATH="$XDG_USER_BIN:$PATH" ;;
+        *":$XDG_BIN_HOME:"*) ;;
+        *) PATH="$XDG_BIN_HOME:$PATH" ;;
     esac
 fi
 

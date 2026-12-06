@@ -4,6 +4,10 @@
 # Load utils library and POSIX shell stuff.
 source "$XDG_CONFIG_HOME/sh/rc"
 
+# Set names for some hidden directories.
+hash -d bin="$XDG_BIN_HOME" cache="$XDG_CACHE_HOME" config="$XDG_CONFIG_HOME" \
+        lib="$XDG_LIB_HOME" share="$XDG_DATA_HOME" state="$XDG_STATE_HOME"
+
 
 ### Initiate plugin manager ###
 
