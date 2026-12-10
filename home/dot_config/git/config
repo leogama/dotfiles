@@ -11,7 +11,7 @@
 [diff]
     submodule = log
     mnemonicPrefix = true
-    tool = vimdiff
+    tool = nvimdiff
 [http]
     postBuffer = 1024M
 [init]
