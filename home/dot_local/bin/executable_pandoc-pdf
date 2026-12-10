@@ -1,4 +1,5 @@
-#!/bin/sh -eu
+#!/usr/bin/env bash
+set -eou pipefail
 
 USAGE="Usage:  ${CMD=${0##*/}} [-v] [--font-size=X] [--margins=Y] <input> [<output>]"
 HELP_MSG="$USAGE
@@ -7,11 +8,20 @@ Pandoc wrapper to convert document to PDF with simple options and sane defaults.
 
   -s X, --font-size=X               font size [default: ${opt_font_size=11pt}]
   -m Y, --margins=Y                 document margins [default: ${opt_margins=1in}]
-  --paper-size=FMT                  A4 or letter? [default: ${opt_paper=a4}]
+  --paper-size=FORMAT               A4 or letter? [default: ${opt_paper=a4}]
   --pdf-engine=ENGINE               PDF compiler [default: lualatex > xelatex > latex]
+
+  -p NAME, --package NAME           Use a LaTeX package, ex.: 'pdflscape'
+  -H FILENAME                       Include code from a file in the document header
+  -V KEY[=VALUE]                    Extra template variables (see: man pandoc)
 
   -v, --verbose                     verbose mode ${opt_verbose=}
   -h, --help                        show this message"
+
+if [ $# -eq 0 ]; then
+    printf "%s\n" "$HELP_MSG"
+    exit 2
+fi
 
 # Prefer LuaLaTeX or XeLaTeX for UTF-8 support.
 for engine in latex xelatex lualatex; do
@@ -24,6 +34,7 @@ done
 exit2 () { printf >&2 '%s:  %s: "%s"\n%s\n' "$CMD" "$1" "$2" "$USAGE"; exit 2; }
 check () { { [ "$1" != "$EOL" ] && [ "$1" != '--' ]; } || exit2 "missing argument" "$2"; }
 
+extra_opts=''
 set -- "$@" "${EOL=$(printf '\1\3\3\7')}"
 while [ "$1" != "$EOL" ]; do
     opt="$1"; shift
@@ -33,6 +44,9 @@ while [ "$1" != "$EOL" ]; do
         -m | --margins      ) check "$1" "$opt"; opt_margins="$1"; shift;;
              --paper-size   ) check "$1" "$opt"; opt_paper="$1"; shift;;
              --pdf-engine   ) check "$1" "$opt"; opt_engine="$1"; shift;;
+
+        -H | -V ) extra_opts="$extra_opts $opt $1 "; shift;;
+        -p | --package ) extra_opts="$extra_opts -V header-includes=\\usepackage{$1}"; shift;;
 
         -h | --help ) printf "%s\n" "$HELP_MSG"; exit 0;;
         -v | --verbose ) opt_verbose="true";;
@@ -45,18 +59,19 @@ while [ "$1" != "$EOL" ]; do
     esac
 done; shift
 
-if [ $# -gt 2 ]; then
-    exit2 "too many arguments" "$*"
-elif [ $# = 1 ]; then
+# if [ $# -gt 2 ]; then
+#     exit2 "too many arguments" "$*"
+if [ $# = 1 ]; then
     set "$1" "${1%.*}.pdf"
 fi
 
 # Convert file using given options.
 [ -n "$opt_verbose" ] && set -x
 
-echo pandoc --pdf-engine="$opt_engine" \
+pandoc --pdf-engine="$opt_engine" \
     -V "fontsize=$opt_font_size" \
     -V "geometry:margin=$opt_margins" \
     -V "papersize=$opt_paper" \
+    $extra_opts \
     "$1" -o "$2" 2>&1 |
         awk 'tolower($0) !~ /warning/'

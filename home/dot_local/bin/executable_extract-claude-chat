@@ -1,0 +1,26 @@
+#!/usr/bin/python -I
+
+# Exporta uma sessão do Claude Code em texto legível.
+
+import sys, json
+
+if sys.stdin is None or sys.stdin.isatty():
+    sys.exit(f"Usage: {sys.argv[0]} < ~/.claude/projects/<project>/<session>.jsonl > output.txt")
+
+previous = None  # to ignore messages that come repeated (for unknown reasons)
+
+for line in sys.stdin:
+    try:
+        msg = json.loads(line)['message']
+        role = msg['role']
+        content = msg['content']
+    except KeyError:
+        continue
+
+    if isinstance(content, list):
+        content = " ".join(c.get('text', "") for c in content if isinstance(c, dict))
+    content = content.strip()
+
+    if role in ('assistant', 'user') and content and content != previous:
+        print(f"[{role.upper()}]\n{content}\n")
+        previous = content
