@@ -53,7 +53,7 @@ done; unset cmd
 export EDITOR
 
 if [ "$EDITOR" = "${EDITOR%vim}vim" ]; then
-    export SUDO_EDITOR="$EDITOR -d CURRENT -c 'set buftype=nofile | diffget | filetype detect | windo set nofoldenable'"
+    export SUDO_EDITOR="$(command -v $EDITOR) -d CURRENT -c 'set buftype=nofile | diffget | filetype detect | windo set nofoldenable'"
 fi
 
 # Configure applications.
