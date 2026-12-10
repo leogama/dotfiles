@@ -5,7 +5,6 @@
 .bashrc
 
 }} firefox {{
-
 .mozilla/**/*
 
 }} git {{
@@ -17,8 +16,8 @@
 }} jupyter {{
 .jupyter/**/*
 
-}} standalone {{
-.local/bin/pandoc-pdf
+}} nvim {{
+.config/nvim/**/*
 
 }} R {{
 .config/R/**/*
@@ -29,6 +28,10 @@
 }} solaar {{
 .config/solaar/**/*
 .config/autostart/solaar.desktop
+
+}} standalone {{
+.local/bin/extract-claude-chat
+.local/bin/pandoc-pdf
 
 }} tex {{
 .config/sh/alias/tex.sh
