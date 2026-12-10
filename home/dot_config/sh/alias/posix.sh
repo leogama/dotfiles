@@ -83,8 +83,7 @@ for cmd in tree tree.py; do
     if is_command $cmd; then
         alias tree=$cmd
     fi
-done
-unset cmd
+done; unset cmd
 alias two='tree -L 2'
 
 # quick look

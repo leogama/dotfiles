@@ -43,11 +43,11 @@ update it when you finish or discover something.
   `ENV` so interactive Dash reads `sh/rc`. Therefore `.profile`, everything
   under `home/dot_config/sh/` and `home/dot_local/lib/utils.sh` must load in
   an interactive Dash without errors:
-  - POSIX plus `local` is the target; basic aliases/functions should be
-    strict POSIX when that keeps them simple and clear;
-  - otherwise a Bash/Zsh dialect is tolerated inside function bodies as long
-    as Dash parses the file (never `function`, `[[ ]]` at top level, `$'...'`,
-    process substitution, or `-` in function names);
+  - POSIX syntax (plus the `local` keywords) the target; basic aliases/functions
+    should be strict POSIX when that keeps them simple and clear;
+  - otherwise a Bash/Zsh comman dialect is tolerated inside function bodies as
+    long as Dash parses the file (never `function`, `[[ ]]` at top level,
+    `$'...'`, process substitution, or `-` in function names);
   - whole files that can't meet this go under `bash/` or `zsh/`, or start
     with a `[ -n "${BASH_VERSION-}${ZSH_VERSION-}" ] || return 0` guard.
 

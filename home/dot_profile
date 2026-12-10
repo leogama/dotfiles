@@ -45,7 +45,7 @@ export NCPUS="$(nproc ||
 # Set default tools.
 export PAGER='less -S'
 
-for cmd in vi vim nvim; do  #from least to most preferred.
+for cmd in vi vim nvim; do  # from least to most preferred.
     if command -v $cmd >/dev/null; then
         EDITOR=$cmd
     fi

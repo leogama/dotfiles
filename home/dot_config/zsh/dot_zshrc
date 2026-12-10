@@ -52,8 +52,7 @@ setopt interactive_comments
 
 for file in "$ZDOTDIR/alias"/*.zsh(N); do
     source "$file"
-done
-unset file
+done; unset file
 
 if [[ -d "$ZDOTDIR/autoload" ]]; then
     fpath=("$ZDOTDIR/autoload" $fpath)
@@ -116,8 +115,8 @@ if [[ -d "$ZDOTDIR/bashcomp" ]]; then
     BASH_VERSION=ZSH
     for bashcomp in "$ZDOTDIR/bashcomp/"*; do
         source "$bashcomp"
-    done
-    unset BASH_VERSION bashcomp
+    done; unset bashcomp
+    unset BASH_VERSION
 fi
 
 # Custom
