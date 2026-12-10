@@ -1,0 +1,2 @@
+# ~/.zshenv: this is only read if ZDOTDIR wasn't set yet
+export ZDOTDIR="$HOME/.config/zsh"

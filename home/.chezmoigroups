@@ -44,5 +44,6 @@
 .local/share/applications/zim.desktop
 
 }} zsh {{
+.zshenv
 .config/zsh/**/*
 .config/profile/zsh.sh

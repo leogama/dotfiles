@@ -1,0 +1,2 @@
+# ~/.zprofile: read by zsh in login mode.
+emulate sh -c 'source $HOME/.profile'
