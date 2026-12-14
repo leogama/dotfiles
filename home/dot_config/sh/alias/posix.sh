@@ -68,14 +68,16 @@ alias lla='ls -Ahl'
 lt () {
     command ls -Ghlt --time-style=long-iso "$@" | grep -v '^total' | head
 }
+
 if [ "$OSNAME" != "macOS" ]; then
     # for -l or -F
-    ls_opts='--color=auto --hide=snap --group-directories-first'
+    gnu_ls_opts='--color=auto --group-directories-first --hide=snap'
     if command ls --dereference-command-line-symlink-to-dir >/dev/null; then
-        alias ls="command ls $ls_opts --dereference-command-line-symlink-to-dir"
+        alias ls='command ls $gnu_ls_opts --dereference-command-line-symlink-to-dir'
     else
-        alias ls="command ls $ls_opts"
+        alias ls="command ls $gnu_ls_opts"
     fi
+    unset gnu_ls_opts
 fi
 
 # Show files in tree format.
