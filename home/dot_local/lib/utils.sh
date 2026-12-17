@@ -10,7 +10,8 @@ is_command () {
 # True if $1 is an executable file in PATH (ignores aliases, functions, builtins).
 is_executable () {
     (
-        unalias "$1" 2>/dev/null; unset -f "$1" 2>/dev/null
+        unalias "$1" 2>/dev/null
+        unset -f "$1" 2>/dev/null
         case "$(command -v "$1")" in
             /*) exit 0 ;;
             *)  exit 1 ;;
