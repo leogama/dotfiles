@@ -4,6 +4,9 @@
 }} bash {{
 .bashrc
 
+}} claude {{
+.config/profile/claude.sh
+
 }} firefox {{
 .mozilla/**/*
 
