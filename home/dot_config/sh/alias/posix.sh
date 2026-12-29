@@ -32,17 +32,17 @@ alias rm='rm -I'
 
 # find shorts
 finde () {
-    dir="$1"; shift
+    local dir="$1"; shift
     find "$dir" -regextype egrep "$@"
 }
 
 # find don't descend in unreadable directories
 # https://stackoverflow.com/a/69290449/3738764
 findr () {
-    j=$#; done=; trace=
+    local j=$#; local done=; local trace=
     while [ $j -gt 0 ]; do
         j=$(($j - 1))
-        arg="$1"; shift
+        local arg="$1"; shift
         test "$done" || case "$arg" in
             -[A-Z]*)  # skip options
                 test "$arg" = '-T' && trace=true && continue
@@ -62,7 +62,6 @@ findr () {
 #findr3 () { { find "$@" 3>&2 2>&1 1>&3 | grep -v 'Permission denied' >&3; } 3>&2 2>&1; }  # broken in zsh
 
 # Some ls shorts.
-alias l1='ls -1'
 alias la='ls -A'
 alias ll='ls -hl'
 alias lla='ls -Ahl'
@@ -70,10 +69,12 @@ lt () {
     command ls -Ghlt --time-style=long-iso "$@" | grep -v '^total' | head
 }
 if [ "$OSNAME" != "macOS" ]; then
+    # for -l or -F
+    ls_opts='--color=auto --hide=snap --group-directories-first'
     if command ls --dereference-command-line-symlink-to-dir >/dev/null; then
-        alias ls='command ls --color=auto --group-directories-first --dereference-command-line-symlink-to-dir'
+        alias ls="command ls $ls_opts --dereference-command-line-symlink-to-dir"
     else
-        alias ls='command ls --color=auto --group-directories-first'
+        alias ls="command ls $ls_opts"
     fi
 fi
 
@@ -349,7 +350,7 @@ alias gplot='gnuplot 2>/dev/null -p -e "set style data lines" -e'
 plot () {
     local GEOMETRY
     if [ "$1" = "-g" ]; then
-        GEOMETRY="-geometry $2 -display $DISPLAY"
+        local GEOMETRY="-geometry $2 -display $DISPLAY"
         shift 2
     fi
     gnuplot 2>/dev/null $GEOMETRY -p -e "set style data lines; plot '-' $*"
