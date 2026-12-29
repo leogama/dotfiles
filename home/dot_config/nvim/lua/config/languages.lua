@@ -4,11 +4,11 @@
 
 -- Servers to use. Only the ones found in $PATH are enabled, so a missing server
 -- never produces errors (same idea as the `if executable(...)` guards of the old vimrc).
-local servers = {
+local servers = {       -- npm install -g tree-sitter-cli
   'bashls',             -- npm install -g bash-language-server
   'lua_ls',             -- bin/brew install lua-language-server
-  'pyright',            -- npm install -g pyright | brew install tree-sitter-python
-  'r_language_server',  -- Rscript -e 'install.packages("languageserver")' # R.nvim plugin
+  'pyright',            -- npm install -g pyright | :TSInstall python  (brew install tree-sitter-python?)
+  'r_language_server',  -- Rscript -e 'install.packages("languageserver")' # R.nvim plugin; may need r-cran-fs
   'texlab',             -- bin/brew install texlab
 }
 
