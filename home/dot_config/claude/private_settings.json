@@ -1,7 +1,5 @@
 {
-  "theme": "auto",
   "permissions": {
-    "defaultMode": "acceptEdits",
     "allow": [
       "Bash(git status *)",
       "Bash(git diff *)",
@@ -72,16 +70,6 @@
       "WebSearch",
       "WebFetch"
     ],
-    "ask": [
-      "Bash(git push *)",
-      "Bash(git rebase *)",
-      "Bash(git branch -D *)",
-      "Bash(git branch -d *)",
-      "Bash(rm *)",
-      "Bash(docker run *)",
-      "Bash(docker exec *)",
-      "Bash(docker stop *)"
-    ],
     "deny": [
       "Bash(sudo *)",
       "Bash(chmod 777 *)",
@@ -92,6 +80,19 @@
       "Bash(docker rm *)",
       "Bash(docker rmi *)",
       "Bash(docker system prune *)"
-    ]
-  }
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(git rebase *)",
+      "Bash(git branch -D *)",
+      "Bash(git branch -d *)",
+      "Bash(rm *)",
+      "Bash(docker run *)",
+      "Bash(docker exec *)",
+      "Bash(docker stop *)"
+    ],
+    "defaultMode": "acceptEdits"
+  },
+  "theme": "auto",
+  "model": "claude-opus-5-6"
 }
